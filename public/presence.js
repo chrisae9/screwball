@@ -24,7 +24,8 @@ if ("serviceWorker" in navigator && window.crypto?.randomUUID) {
     if (!active && navigator.sendBeacon?.(url, new Blob([body], {type:"application/json"}))) return;
     fetch(url, {
       method: "POST", headers: {"Content-Type":"application/json"}, body,
-      cache: "no-store", keepalive: !active, signal: AbortSignal.timeout(5000),
+      // A player can navigate away while a visible heartbeat is still uploading.
+      cache: "no-store", keepalive: true, signal: AbortSignal.timeout(5000),
     }).then(response => {
       if (current !== sequence || ![401, 403, 404].includes(response.status)) return;
       const missing = endpoint;

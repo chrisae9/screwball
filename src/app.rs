@@ -10,7 +10,10 @@ use axum::{
     routing::{get, post},
 };
 use axum_extra::extract::cookie::Key;
-use tower_http::{services::ServeDir, trace::TraceLayer};
+use tower_http::{
+    services::{ServeDir, ServeFile},
+    trace::TraceLayer,
+};
 use webauthn_rs::prelude::{Url, Webauthn, WebauthnBuilder};
 
 use crate::{
@@ -50,6 +53,7 @@ pub fn router(state: AppState) -> Router {
         .route("/leaderboard", get(crate::leaderboard::page))
         .route("/debug/notifications", get(routes::notification_debug_page))
         .route("/debug/touch", get(routes::touch_debug_page))
+        .route_service("/favicon.ico", ServeFile::new("public/favicon.svg"))
         .route("/sw.js", get(routes::service_worker))
         .route("/healthcheck", get(routes::healthcheck))
         .route("/auth/register/begin", post(auth::register_begin))
@@ -111,6 +115,7 @@ pub fn router(state: AppState) -> Router {
 
 // Phones can request install metadata without the signed-in browser cookies.
 const INSTALL_ASSETS: &[&str] = &[
+    "/favicon.ico",
     "/public/manifest.webmanifest",
     "/public/apple-touch-icon.png",
     "/public/favicon.svg",

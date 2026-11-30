@@ -20,6 +20,13 @@ test("foreground push leases follow each window and release on background or clo
   await context.addInitScript(deviceEndpoint => {
     // Browser automation omits the body of native Beacon requests. Keep a
     // read-only copy for assertions and still let the native Beacon reach Rust.
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (url, options) => {
+      if (url === "/api/push/presence" && JSON.parse(options.body).visible) {
+        window.visiblePresenceKeepsAlive = options.keepalive;
+      }
+      return nativeFetch(url, options);
+    };
     const nativeBeacon = navigator.sendBeacon.bind(navigator);
     navigator.sendBeacon = (url, blob) => {
       if (url === "/api/push/presence") window.lastPresenceBeacon = blob.text().then(JSON.parse);
@@ -44,6 +51,7 @@ test("foreground push leases follow each window and release on background or clo
     return sent.postDataJSON() ?? await p.evaluate(() => window.lastPresenceBeacon);
   };
   const first = await presence(page, true, () => page.goto("/leaderboard"));
+  expect(await page.evaluate(() => window.visiblePresenceKeepsAlive)).toBe(true);
   const next = await presence(page, true);
   expect(next.window_id).toBe(first.window_id);
   expect(next.sequence).toBeGreaterThan(first.sequence);

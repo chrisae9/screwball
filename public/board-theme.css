@@ -227,6 +227,7 @@ body.game-page { overflow-y: auto; }
 .game-page .game-badges { margin: 0; }
 .game-page .game-badges:not(:has(> *)) { display: none; }
 .game-page .board-panel { padding: .7rem .75rem; }
+.game-page .turn-alert-settings { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
 .game-page .board-panel h2 { margin: 0 0 .45rem; font-size: .95rem; }
 .game-page .sidebar .scoreboard { margin: 0; font-size: .8rem; }
 .game-page .scoreboard th { color: var(--muted); font-weight: 600; }

@@ -181,6 +181,18 @@ async fn home_page_logged_out_shows_signin() {
 }
 
 #[tokio::test]
+async fn default_favicon_serves_the_existing_scrabble_icon() {
+    let app = test_app().await;
+    let response = app.router.oneshot(get("/favicon.ico", None)).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "image/svg+xml");
+    assert_eq!(
+        body_string(response).await,
+        include_str!("../public/favicon.svg")
+    );
+}
+
+#[tokio::test]
 async fn service_worker_serves_push_notification_script() {
     let app = test_app().await;
     let response = app.router().oneshot(get("/sw.js", None)).await.unwrap();

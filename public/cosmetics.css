@@ -50,6 +50,91 @@
   --cosmetic-tile-edge: #f5a15e;
   --cosmetic-tile-ink: #fff9e4;
 }
+[data-tile-style="peppermint"] {
+  --cosmetic-tile-face: url("finishes/peppermint-ab3657fba8.webp") center / cover no-repeat #ffd3be;
+  --cosmetic-tile-edge: #d86a76;
+  --cosmetic-tile-ink: #351326;
+}
+[data-tile-style="snowglass"] {
+  --cosmetic-tile-face: url("finishes/snowglass-f37a16ba31.webp") center / cover no-repeat #152d50;
+  --cosmetic-tile-edge: #75d9e6;
+  --cosmetic-tile-ink: #f5ffff;
+}
+[data-tile-style="candlelight"] {
+  --cosmetic-tile-face: url("finishes/candlelight-56219374c4.webp") center / cover no-repeat #171836;
+  --cosmetic-tile-edge: #d0a557;
+  --cosmetic-tile-ink: #fff6da;
+}
+[data-tile-style="confetti"] {
+  --cosmetic-tile-face: url("finishes/confetti-c0b04ddd5f.webp") center / cover no-repeat #171430;
+  --cosmetic-tile-edge: #b989bb;
+  --cosmetic-tile-ink: #fff4eb;
+}
+[data-tile-style="rainbow"] {
+  --cosmetic-tile-face: url("finishes/rainbow-732833f924.webp") center / cover no-repeat #1a182d;
+  --cosmetic-tile-edge: #b1b5ee;
+  --cosmetic-tile-ink: #fffaf0;
+}
+[data-tile-style="moire"] {
+  --cosmetic-tile-face: url("finishes/moire-7b8f5f35d9.webp") center / cover no-repeat #f7ebd5;
+  --cosmetic-tile-edge: #9285b2;
+  --cosmetic-tile-ink: #25182e;
+}
+[data-tile-style="lavalamp"] {
+  --cosmetic-tile-face: url("finishes/lavalamp-91ccaae774.webp") center / cover no-repeat #401947;
+  --cosmetic-tile-edge: #f48b68;
+  --cosmetic-tile-ink: #fff1df;
+}
+[data-tile-style="tidepool"] {
+  --cosmetic-tile-face: url("finishes/tidepool-847654512a.webp") center / cover no-repeat #073c46;
+  --cosmetic-tile-edge: #8bc8be;
+  --cosmetic-tile-ink: #fff4d8;
+}
+[data-tile-style="eclipse"] {
+  --cosmetic-tile-face: url("finishes/eclipse-73b2b0ad0a.webp") center / cover no-repeat #0f1831;
+  --cosmetic-tile-edge: #dda673;
+  --cosmetic-tile-ink: #fff1d8;
+}
+[data-tile-style="meteor"] {
+  --cosmetic-tile-face: url("finishes/meteor-8e0488410d.webp") center / cover no-repeat #1b1837;
+  --cosmetic-tile-edge: #f5ab72;
+  --cosmetic-tile-ink: #fff6e6;
+}
+[data-tile-style="saturn"] {
+  --cosmetic-tile-face: url("finishes/saturn-3f0b58c46e.webp") center / cover no-repeat #171b3c;
+  --cosmetic-tile-edge: #c2aad5;
+  --cosmetic-tile-ink: #fbf2df;
+}
+[data-tile-style="pinball"] {
+  --cosmetic-tile-face: url("finishes/pinball-4f6592ddea.webp") center / cover no-repeat #24223f;
+  --cosmetic-tile-edge: #fd897f;
+  --cosmetic-tile-ink: #fff6dc;
+}
+[data-tile-style="joystick"] {
+  --cosmetic-tile-face: url("finishes/joystick-c83ea2e6a1.webp") center / cover no-repeat #171b38;
+  --cosmetic-tile-edge: #80bde5;
+  --cosmetic-tile-ink: #fff6d9;
+}
+[data-tile-style="cassette"] {
+  --cosmetic-tile-face: url("finishes/cassette-dad5329448.webp") center / cover no-repeat #f5d7bd;
+  --cosmetic-tile-edge: #ac5d62;
+  --cosmetic-tile-ink: #30142a;
+}
+[data-tile-style="jellyfish"] {
+  --cosmetic-tile-face: url("finishes/jellyfish-d5a448a511.webp") center / cover no-repeat #102b48;
+  --cosmetic-tile-edge: #8ad4d6;
+  --cosmetic-tile-ink: #e9fffe;
+}
+[data-tile-style="monarch"] {
+  --cosmetic-tile-face: url("finishes/monarch-e4b62582f3.webp") center / cover no-repeat #f3d796;
+  --cosmetic-tile-edge: #9c7346;
+  --cosmetic-tile-ink: #291b29;
+}
+[data-tile-style="honeycomb"] {
+  --cosmetic-tile-face: url("finishes/honeycomb-19bccf38d7.webp") center / cover no-repeat #ffdb8e;
+  --cosmetic-tile-edge: #a8763a;
+  --cosmetic-tile-ink: #34221e;
+}
 [data-tile-style="aurora"] {
   --cosmetic-tile-face: linear-gradient(117deg,transparent 57%,#79f3cc40 61%,#5590c842 66%,transparent 72%),linear-gradient(160deg,#48978d 0%,#234d68 18%,#233255 58%,#715280 86%,#45978a);
   --cosmetic-tile-edge: #77c6bc;

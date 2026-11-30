@@ -1553,12 +1553,9 @@ function urlBase64ToUint8Array(value) {
 
 let pushSetupPromise = null;
 
-async function ensurePushNotifications({ prompt = false } = {}) {
+async function ensurePushNotifications() {
   if (notificationSupport() === "unsupported") return "unsupported";
-  let permission = Notification.permission;
-  if (permission === "default" && prompt) {
-    permission = await Notification.requestPermission();
-  }
+  const permission = Notification.permission;
   if (permission !== "granted") return permission;
   if (pushSetupPromise) return pushSetupPromise;
 
@@ -1814,6 +1811,7 @@ function App({ gameId, initial, autoZoom }) {
     chatDraft?.rackOrder ?? (initial.your_rack || []).map((_, i) => i),
   );
 
+  const [alerts, setAlerts] = useState(notificationSupport);
   const [hintResult, setHintResult] = useState(null);
   const [hintsRemaining, setHintsRemaining] = useState(
     initial.hints_remaining || 0,
@@ -1864,9 +1862,31 @@ function App({ gameId, initial, autoZoom }) {
   }, [yourTurn]);
 
   useEffect(() => {
-    if (notificationSupport() === "granted") {
-      ensurePushNotifications().catch(() => {});
+    let enabled = false;
+    let mounted = true;
+    async function refreshAlerts() {
+      if (document.hidden) return;
+      const permission = notificationSupport();
+      if (permission !== "granted") {
+        enabled = false;
+        setAlerts(permission);
+        return;
+      }
+      if (enabled) return;
+      const result = await ensurePushNotifications().catch(() => "error");
+      if (mounted) {
+        enabled = result === "enabled";
+        setAlerts(result);
+      }
     }
+    void refreshAlerts();
+    window.addEventListener("online", refreshAlerts);
+    document.addEventListener("visibilitychange", refreshAlerts);
+    return () => {
+      mounted = false;
+      window.removeEventListener("online", refreshAlerts);
+      document.removeEventListener("visibilitychange", refreshAlerts);
+    };
   }, []);
 
   useEffect(() => {
@@ -2337,7 +2357,6 @@ function App({ gameId, initial, autoZoom }) {
     setBusy(true);
     setError(null);
     try {
-      ensurePushNotifications().catch(() => {});
       const res = await fetch(`/games/${gameId}/move`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2617,6 +2636,15 @@ function App({ gameId, initial, autoZoom }) {
           : null,
       ])
     : null;
+  // Show the settings shortcut where a player is waiting for a person to play.
+  // iOS browser tabs can follow the Home Screen setup guide without a PushManager.
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const waitingForHuman = game.status === "Active" && seated && !yourTurn
+    && game.seats.some(seat => seat.on_turn && seat.kind === "human");
+  const showAlertSettings = waitingForHuman && (
+    ["default", "denied", "error"].includes(alerts) || (ios && alerts === "unsupported")
+  );
   const sidebar = html`<aside class="sidebar">
     <div class="game-badges">
       ${game.john_mode ? html`<span class="game-badge">John Mode</span>` : null}
@@ -2628,7 +2656,9 @@ function App({ gameId, initial, autoZoom }) {
       ${game.hints_allowed > 0 ? html`<span class="game-badge">${game.hints_allowed} hint${game.hints_allowed > 1 ? "s" : ""}/player</span>` : null}
     </div>
     <section class="board-panel"><h2>Moves</h2><${MoveLog} game=${game} /></section>
-    <section class="board-panel"><h2>Player stats</h2><${Scoreboard} game=${game} /></section>
+    <section class="board-panel"><h2>Player stats</h2><${Scoreboard} game=${game} />
+      ${showAlertSettings ? html`<a class="turn-alert-settings" href="/settings#notifications">Set up turn alerts</a>` : null}
+    </section>
     ${seated && !finished
       ? h("button", {
           type: "button",

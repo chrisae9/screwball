@@ -96,6 +96,48 @@ pub fn catalog() -> &'static [Item] {
             "Epic",
             ["COLA", "CAP", "FIZZ"],
         ),
+        Item::tile("peppermint", "Peppermint Twist", 20, false).rarity("Rare"),
+        Item::word_set(
+            "snowglass",
+            "Snowflake Glass",
+            "Rare",
+            ["SNOW", "ICE", "FROST"],
+        ),
+        Item::word_set(
+            "candlelight",
+            "Festival Lights",
+            "Epic",
+            ["WICK", "WAX", "GLOW"],
+        ),
+        Item::tile("confetti", "Midnight Confetti", 45, false).rarity("Rare"),
+        Item::word_set("rainbow", "Prism Ribbon", "Epic", ["PRISM", "HUE", "TINT"]),
+        Item::tile("moire", "Moiré Mirage", 85, false).rarity("Epic"),
+        Item::tile("lavalamp", "Lava Lamp", 75, false).rarity("Epic"),
+        Item::tile("tidepool", "Tide Pool", 55, false).rarity("Rare"),
+        Item::word_set("eclipse", "Total Eclipse", "Epic", ["SHADE", "SUN", "HALO"]),
+        Item::word_set("meteor", "Meteor Shower", "Rare", ["BURN", "ROCK", "TAIL"]),
+        Item::word_set("saturn", "Saturn Return", "Epic", ["RING", "ORBIT", "GAS"]),
+        Item::word_set(
+            "pinball",
+            "Pinball Wizard",
+            "Rare",
+            ["FLIP", "TILT", "BALL"],
+        ),
+        Item::word_set("joystick", "High Score", "Rare", ["GRIP", "STICK", "JOY"]),
+        Item::word_set("cassette", "Side B", "Epic", ["TAPE", "SIDE", "DUB"]),
+        Item::word_set(
+            "jellyfish",
+            "Ghost Jelly",
+            "Epic",
+            ["BELL", "DRIFT", "STING"],
+        ),
+        Item::word_set("monarch", "Monarch Glass", "Epic", ["WING", "SILK", "MILK"]),
+        Item::word_set(
+            "honeycomb",
+            "Honeycomb Gold",
+            "Rare",
+            ["COMB", "HIVE", "BEE"],
+        ),
         Item::tile("bingo", "Sevenfold", 0, true),
         Item::tile("aurora", "Aurora", 0, true),
         Item::tile("koi", "Koi Pond", 90, false).rarity("Rare"),
@@ -786,7 +828,7 @@ mod tests {
             .iter()
             .filter_map(|item| Some((item, item.word_unlock?)))
             .collect();
-        assert_eq!(themes.len(), 12);
+        assert_eq!(themes.len(), 24);
         for (item, words) in themes {
             let [first, second, third] = words;
             let rule = format!("Form {first}, {second} or {third}");
@@ -1000,6 +1042,11 @@ mod tests {
                 .insert(Uuid::new_v4(), MatchReward::Human);
         }
         for (id, name, price, rarity) in [
+            ("peppermint", "Peppermint Twist", 20, "Rare"),
+            ("confetti", "Midnight Confetti", 45, "Rare"),
+            ("moire", "Moiré Mirage", 85, "Epic"),
+            ("lavalamp", "Lava Lamp", 75, "Epic"),
+            ("tidepool", "Tide Pool", 55, "Rare"),
             ("koi", "Koi Pond", 90, "Rare"),
             ("circuit", "Arcade Circuit", 125, "Rare"),
             ("kintsugi", "Kintsugi", 200, "Epic"),
@@ -1031,7 +1078,7 @@ mod tests {
                 .iter()
                 .filter(|item| item.rarity.is_some())
                 .count(),
-            24
+            41
         );
     }
 
@@ -1052,7 +1099,7 @@ mod tests {
             serde_json::json!({"tile":"cherry","rack":"walnut","uniform_board":true});
         let previous_balance = 600 - 21 - 80 - 65 - 50 - 95;
         let mut migrated: Wallet = serde_json::from_value(saved).unwrap();
-        assert_eq!(catalog().len(), 36);
+        assert_eq!(catalog().len(), 53);
         for retired in [
             "maple", "walnut", "rosewood", "midnight", "torii", "reactor",
         ] {

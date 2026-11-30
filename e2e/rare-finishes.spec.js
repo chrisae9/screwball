@@ -10,6 +10,18 @@ import {createInterface} from "node:readline";
 const tiles = [["koi",90],["circuit",125],["kintsugi",200],["rift",275],["serpent",0],["orrery",0]];
 
 const rules = {
+  snowglass: /SNOW, ICE or FROST/,
+  candlelight: /WICK, WAX or GLOW/,
+  rainbow: /PRISM, HUE or TINT/,
+  eclipse: /SHADE, SUN or HALO/,
+  meteor: /BURN, ROCK or TAIL/,
+  saturn: /RING, ORBIT or GAS/,
+  pinball: /FLIP, TILT or BALL/,
+  joystick: /GRIP, STICK or JOY/,
+  cassette: /TAPE, SIDE or DUB/,
+  jellyfish: /BELL, DRIFT or STING/,
+  monarch: /WING, SILK or MILK/,
+  honeycomb: /COMB, HIVE or BEE/,
   vault101: /VAULT, GEAR or SHELTER/,
   pipboy: /RAD, SCAN or BYTE/,
   nukacola: /COLA, CAP or FIZZ/,
@@ -30,6 +42,9 @@ const rules = {
   phoenix: /3 (?:different |distinct )?games/i,
 };
 const themed = ["kirby","jett","sage","volleyball","tracer","dva","calico","tuxedo","mooncat"];
+const winterAndPrism = ["snowglass", "candlelight", "rainbow"];
+const winterAndPrismOffers = [["peppermint",20], ["confetti",45], ["moire",85], ["lavalamp",75], ["tidepool",55]];
+const starArcadeWild = ["eclipse", "meteor", "saturn", "pinball", "joystick", "cassette", "jellyfish", "monarch", "honeycomb"];
 const fallout = ["vault101", "pipboy", "nukacola"];
 const original = ["moth","junction","kraken","fox","scarab","phoenix"];
 
@@ -64,7 +79,8 @@ async function seed(dir) {
   user.settings = {cosmetics:{rewards:{finishes,daily,best_play:75}}};
   const opponent = {...structuredClone(user), id:randomUUID(), username:"robin", display_name:"Robin"};
   const archives = [
-    ...["STAR","GUST","WALL","ACE","BLINK","MECH","PURR","SOCK","MOON","GEAR","RAD","COLA"].map(letters =>
+    ...["STAR","GUST","WALL","ACE","BLINK","MECH","PURR","SOCK","MOON","GEAR","RAD","COLA",
+        "SNOW","WICK","HUE","SUN","ROCK","RING","FLIP","JOY","DUB","BELL","WING","HIVE"].map(letters =>
       [{letters, row:7,col:7,words:[letters],points:10}]),
     [{letters:"JAZZILY", row:7,col:4, blank:3,words:["JAZZILY"],points:100}],
     [{letters:"EQUINOX", row:7,col:4, words:["EQUINOX"],points:96}],
@@ -192,7 +208,7 @@ async function verifyFinishes(page, browser, achievements, priced) {
     await rm(dir,{recursive:true,force:true});
   }
 }
-for (const [group, achievements, priced] of [["Fallout finishes",fallout,[]], ["word challenges",themed,[]], ["original finishes",original,tiles]]) {
+for (const [group, achievements, priced] of [["winter and prism finishes",winterAndPrism,winterAndPrismOffers], ["astral, arcade and wildlife challenges",starArcadeWild,[]], ["Fallout finishes",fallout,[]], ["word challenges",themed,[]], ["original finishes",original,tiles]]) {
   test("shop credits legacy moves and equips " + group + " on letters, blanks and drafts", async ({page, browser}) => {
     await verifyFinishes(page, browser, achievements, priced);
   });

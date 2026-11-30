@@ -436,7 +436,7 @@ pub fn settings_page(
     <button type="submit" class="button">Save</button>
   </form>
 </section>
-<section class="card">
+<section class="card" id="notifications">
   <h2>Notifications</h2>
   <p class="muted" id="notif-status" role="status">Checking…</p>
   <button type="button" id="notif-enable" class="button button-secondary" hidden>Enable notifications</button>
