@@ -17,7 +17,7 @@ pub struct Item {
     pub price: u32,
     pub trophy: bool,
     pub rarity: Option<&'static str>,
-    word_unlock: Option<[&'static str; 3]>,
+    word_unlock: Option<&'static [&'static str]>,
 }
 
 impl Item {
@@ -35,11 +35,19 @@ impl Item {
         id: &'static str,
         name: &'static str,
         rarity: &'static str,
-        words: [&'static str; 3],
+        words: &'static [&'static str],
     ) -> Self {
         let mut item = Self::tile(id, name, 0, true).rarity(rarity);
         item.word_unlock = Some(words);
         item
+    }
+    /// "Form A", "Form A or B", "Form A, B or C".
+    fn word_rule(words: &[&str]) -> String {
+        match words {
+            [] => String::new(),
+            [only] => format!("Form {only}"),
+            [rest @ .., last] => format!("Form {} or {last}", rest.join(", ")),
+        }
     }
     const fn rarity(mut self, rarity: &'static str) -> Self {
         self.rarity = Some(rarity);
@@ -63,80 +71,91 @@ pub fn catalog() -> &'static [Item] {
             "kirby",
             "Kirby’s Warp Star",
             "Epic",
-            ["STAR", "DREAM", "PUFF"],
+            &["STAR", "DREAM", "PUFF"],
         ),
-        Item::word_set("jett", "Jett Tailwind", "Rare", ["DASH", "WIND", "GUST"]),
-        Item::word_set("sage", "Sage Barrier", "Rare", ["JADE", "WALL", "HEAL"]),
-        Item::word_set("volleyball", "Volleyball", "Rare", ["SET", "ACE", "DIG"]),
-        Item::word_set("tracer", "Tracer Blink", "Epic", ["TIME", "BLINK", "ZIP"]),
-        Item::word_set("dva", "D.Va Boosters", "Epic", ["BOOST", "MECH", "FLY"]),
-        Item::word_set("calico", "Calico Quilt", "Rare", ["PATCH", "COAT", "PURR"]),
-        Item::word_set("tuxedo", "Tuxedo Cat", "Rare", ["TUX", "PAWS", "SOCK"]),
+        Item::word_set("jett", "Jett Tailwind", "Rare", &["DASH", "WIND", "GUST"]),
+        Item::word_set("sage", "Sage Barrier", "Rare", &["JADE", "WALL", "HEAL"]),
+        Item::word_set("volleyball", "Volleyball", "Rare", &["SET", "ACE", "DIG"]),
+        Item::word_set("tracer", "Tracer Blink", "Epic", &["TIME", "BLINK", "ZIP"]),
+        Item::word_set("dva", "D.Va Boosters", "Epic", &["BOOST", "MECH", "FLY"]),
+        Item::word_set("calico", "Calico Quilt", "Rare", &["PATCH", "COAT", "PURR"]),
+        Item::word_set("tuxedo", "Tuxedo Cat", "Rare", &["TUX", "PAWS", "SOCK"]),
         Item::word_set(
             "mooncat",
             "Midnight Mouser",
             "Epic",
-            ["MOON", "PROWL", "NIGHT"],
+            &["MOON", "PROWL", "NIGHT"],
         ),
+        Item::word_set("chochi", "Chochi", "Epic", &["PRETTY"]),
         Item::word_set(
             "vault101",
             "Vault 101",
             "Epic",
-            ["VAULT", "GEAR", "SHELTER"],
+            &["VAULT", "GEAR", "SHELTER"],
         ),
         Item::word_set(
             "pipboy",
             "Pip-Boy Terminal",
             "Rare",
-            ["RAD", "SCAN", "BYTE"],
+            &["RAD", "SCAN", "BYTE"],
         ),
         Item::word_set(
             "nukacola",
             "Nuka-Cola Caps",
             "Epic",
-            ["COLA", "CAP", "FIZZ"],
+            &["COLA", "CAP", "FIZZ"],
         ),
         Item::tile("peppermint", "Peppermint Twist", 20, false).rarity("Rare"),
         Item::word_set(
             "snowglass",
             "Snowflake Glass",
             "Rare",
-            ["SNOW", "ICE", "FROST"],
+            &["SNOW", "ICE", "FROST"],
         ),
         Item::word_set(
             "candlelight",
             "Festival Lights",
             "Epic",
-            ["WICK", "WAX", "GLOW"],
+            &["WICK", "WAX", "GLOW"],
         ),
         Item::tile("confetti", "Midnight Confetti", 45, false).rarity("Rare"),
-        Item::word_set("rainbow", "Prism Ribbon", "Epic", ["PRISM", "HUE", "TINT"]),
+        Item::word_set("rainbow", "Prism Ribbon", "Epic", &["PRISM", "HUE", "TINT"]),
         Item::tile("moire", "Moiré Mirage", 85, false).rarity("Epic"),
         Item::tile("lavalamp", "Lava Lamp", 75, false).rarity("Epic"),
         Item::tile("tidepool", "Tide Pool", 55, false).rarity("Rare"),
-        Item::word_set("eclipse", "Total Eclipse", "Epic", ["SHADE", "SUN", "HALO"]),
-        Item::word_set("meteor", "Meteor Shower", "Rare", ["BURN", "ROCK", "TAIL"]),
-        Item::word_set("saturn", "Saturn Return", "Epic", ["RING", "ORBIT", "GAS"]),
+        Item::word_set(
+            "eclipse",
+            "Total Eclipse",
+            "Epic",
+            &["SHADE", "SUN", "HALO"],
+        ),
+        Item::word_set("meteor", "Meteor Shower", "Rare", &["BURN", "ROCK", "TAIL"]),
+        Item::word_set("saturn", "Saturn Return", "Epic", &["RING", "ORBIT", "GAS"]),
         Item::word_set(
             "pinball",
             "Pinball Wizard",
             "Rare",
-            ["FLIP", "TILT", "BALL"],
+            &["FLIP", "TILT", "BALL"],
         ),
-        Item::word_set("joystick", "High Score", "Rare", ["GRIP", "STICK", "JOY"]),
-        Item::word_set("cassette", "Side B", "Epic", ["TAPE", "SIDE", "DUB"]),
+        Item::word_set("joystick", "High Score", "Rare", &["GRIP", "STICK", "JOY"]),
+        Item::word_set("cassette", "Side B", "Epic", &["TAPE", "SIDE", "DUB"]),
         Item::word_set(
             "jellyfish",
             "Ghost Jelly",
             "Epic",
-            ["BELL", "DRIFT", "STING"],
+            &["BELL", "DRIFT", "STING"],
         ),
-        Item::word_set("monarch", "Monarch Glass", "Epic", ["WING", "SILK", "MILK"]),
+        Item::word_set(
+            "monarch",
+            "Monarch Glass",
+            "Epic",
+            &["WING", "SILK", "MILK"],
+        ),
         Item::word_set(
             "honeycomb",
             "Honeycomb Gold",
             "Rare",
-            ["COMB", "HIVE", "BEE"],
+            &["COMB", "HIVE", "BEE"],
         ),
         Item::tile("bingo", "Sevenfold", 0, true),
         Item::tile("aurora", "Aurora", 0, true),
@@ -496,11 +515,10 @@ pub struct Studio {
 
 impl Studio {
     pub fn achievement_rule(&self, id: &str) -> Option<String> {
-        if let Some([first, second, third]) =
-            catalog().iter().find(|item| item.id == id)?.word_unlock
-        {
+        if let Some(words) = catalog().iter().find(|item| item.id == id)?.word_unlock {
             return Some(format!(
-                "Form {first}, {second} or {third} · {}/1",
+                "{} · {}/1",
+                Item::word_rule(words),
                 usize::from(self.words.themed_sets.contains(id))
             ));
         }
@@ -828,11 +846,10 @@ mod tests {
             .iter()
             .filter_map(|item| Some((item, item.word_unlock?)))
             .collect();
-        assert_eq!(themes.len(), 24);
+        assert_eq!(themes.len(), 25);
         for (item, words) in themes {
-            let [first, second, third] = words;
-            let rule = format!("Form {first}, {second} or {third}");
-            for word in words {
+            let rule = Item::word_rule(words);
+            for &word in words {
                 assert!(dictionary.contains(word), "{word} must be playable");
                 let mut wallet: Wallet =
                     serde_json::from_str(r#"{"rewards":{"words":{"played_blank":true}}}"#).unwrap();
@@ -1078,7 +1095,7 @@ mod tests {
                 .iter()
                 .filter(|item| item.rarity.is_some())
                 .count(),
-            41
+            42
         );
     }
 
@@ -1099,7 +1116,7 @@ mod tests {
             serde_json::json!({"tile":"cherry","rack":"walnut","uniform_board":true});
         let previous_balance = 600 - 21 - 80 - 65 - 50 - 95;
         let mut migrated: Wallet = serde_json::from_value(saved).unwrap();
-        assert_eq!(catalog().len(), 53);
+        assert_eq!(catalog().len(), 54);
         for retired in [
             "maple", "walnut", "rosewood", "midnight", "torii", "reactor",
         ] {
