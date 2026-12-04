@@ -34,6 +34,7 @@ const rules = {
   calico: /PATCH, COAT or PURR/,
   tuxedo: /TUX, PAWS or SOCK/,
   mooncat: /MOON, PROWL or NIGHT/,
+  chochi: /Form PRETTY\b/,
   moth: /blank/i,
   junction: /3 words/i,
   kraken: /8.?(?:letter|or more letters)/i,
@@ -41,7 +42,7 @@ const rules = {
   scarab: /J.*Q.*X.*Z/i,
   phoenix: /3 (?:different |distinct )?games/i,
 };
-const themed = ["kirby","jett","sage","volleyball","tracer","dva","calico","tuxedo","mooncat"];
+const themed = ["kirby","jett","sage","volleyball","tracer","dva","calico","tuxedo","mooncat","chochi"];
 const winterAndPrism = ["snowglass", "candlelight", "rainbow"];
 const winterAndPrismOffers = [["peppermint",20], ["confetti",45], ["moire",85], ["lavalamp",75], ["tidepool",55]];
 const starArcadeWild = ["eclipse", "meteor", "saturn", "pinball", "joystick", "cassette", "jellyfish", "monarch", "honeycomb"];
@@ -79,7 +80,7 @@ async function seed(dir) {
   user.settings = {cosmetics:{rewards:{finishes,daily,best_play:75}}};
   const opponent = {...structuredClone(user), id:randomUUID(), username:"robin", display_name:"Robin"};
   const archives = [
-    ...["STAR","GUST","WALL","ACE","BLINK","MECH","PURR","SOCK","MOON","GEAR","RAD","COLA",
+    ...["STAR","GUST","WALL","ACE","BLINK","MECH","PURR","SOCK","MOON","GEAR","RAD","COLA","PRETTY",
         "SNOW","WICK","HUE","SUN","ROCK","RING","FLIP","JOY","DUB","BELL","WING","HIVE"].map(letters =>
       [{letters, row:7,col:7,words:[letters],points:10}]),
     [{letters:"JAZZILY", row:7,col:4, blank:3,words:["JAZZILY"],points:100}],

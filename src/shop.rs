@@ -182,6 +182,7 @@ fn sample_word(id: &str) -> &'static str {
         "calico" => "PURR",
         "tuxedo" => "TUX",
         "mooncat" => "MOON",
+        "chochi" => "MRRP",
         "vault101" => "GEAR",
         "pipboy" => "RAD",
         "nukacola" => "COLA",

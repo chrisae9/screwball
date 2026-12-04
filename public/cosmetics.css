@@ -251,6 +251,12 @@
   --cosmetic-tile-edge: #a39bd1;
   --cosmetic-tile-ink: #fff5df;
 }
+[data-tile-style="chochi"] {
+  --cosmetic-tile-face: url("finishes/chochi-4a7507a361.webp") center / cover no-repeat #2a1d17;
+  --cosmetic-tile-edge: #c98a4b;
+  --cosmetic-tile-ink: #fff3e0;
+  --cosmetic-tile-detail: inset 0 1px #ffffff66, inset 0 0 0 1px #f3c38a33, inset 0 -2px #140c08;
+}
 [data-tile-style="vault101"] {
   --cosmetic-tile-face: url("finishes/vault101-484f80436b.webp") center / cover no-repeat #164066;
   --cosmetic-tile-edge: #daa94f;
