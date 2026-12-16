@@ -7,10 +7,10 @@ test("a new player can preview priced finishes and manage their Classic board ac
   await page.goto("/");
   await page.locator(".primary-menu").getByRole("link", { name: "Shop" }).click();
   await expect(page.locator(".coin-balance")).toContainText("0 coins");
-  await expect(page.locator(".shop-card")).toHaveCount(54);
+  await expect(page.locator(".shop-card")).toHaveCount(57);
   const achievements = page.locator("#achievements");
-  await expect(achievements.locator(".shop-card")).toHaveCount(35);
-  await expect(achievements.locator("header")).toContainText("0 of 35 earned");
+  await expect(achievements.locator(".shop-card")).toHaveCount(38);
+  await expect(achievements.locator("header")).toContainText("0 of 38 earned");
   const featured = page.locator(".shop-feature");
   await expect(featured).toHaveCount(2);
   const featuredName = await featured.first().getByRole("heading").innerText();
@@ -28,7 +28,7 @@ test("a new player can preview priced finishes and manage their Classic board ac
   await expect(page.locator(".shop-card")).toHaveCount(18);
   await expect(page.locator("#finish-classic")).toHaveCount(0);
   await shelves.getByRole("link", {name:"Achievements"}).click();
-  await expect(page.locator(".shop-card")).toHaveCount(35);
+  await expect(page.locator(".shop-card")).toHaveCount(38);
   const tabs = page.getByRole("navigation", {name:"Shop views"});
   await tabs.getByRole("link", {name:"My collection"}).click();
   await expect(page.locator(".shop-card")).toHaveCount(1);

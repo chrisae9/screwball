@@ -272,3 +272,18 @@
   --cosmetic-tile-edge: #d4907e;
   --cosmetic-tile-ink: #ffeed3;
 }
+[data-tile-style="muck"] {
+  --cosmetic-tile-face: url("finishes/muck-b8e065a8d1.svg") center / cover no-repeat #a6edff;
+  --cosmetic-tile-edge: #26b5bf;
+  --cosmetic-tile-ink: #08283b;
+}
+[data-tile-style="danismilk"] {
+  --cosmetic-tile-face: url("finishes/danismilk-d4ebaeeaa3.svg") center / cover no-repeat #1a52b2;
+  --cosmetic-tile-edge: #74caff;
+  --cosmetic-tile-ink: #ffffff;
+}
+[data-tile-style="goldchest"] {
+  --cosmetic-tile-face: url("finishes/goldchest-537edd9fb6.svg") center / cover no-repeat #751e28;
+  --cosmetic-tile-edge: #ffbd31;
+  --cosmetic-tile-ink: #fff4ba;
+}

@@ -25,6 +25,9 @@ const rules = {
   vault101: /VAULT, GEAR or SHELTER/,
   pipboy: /RAD, SCAN or BYTE/,
   nukacola: /COLA, CAP or FIZZ/,
+  muck: /MUCK, PINE or ISLAND/,
+  danismilk: /MOO, MILKY or DAIRY/,
+  goldchest: /Form GOLDEN\b/,
   kirby: /STAR, DREAM or PUFF/,
   jett: /DASH, WIND or GUST/,
   sage: /JADE, WALL or HEAL/,
@@ -81,7 +84,7 @@ async function seed(dir) {
   const opponent = {...structuredClone(user), id:randomUUID(), username:"robin", display_name:"Robin"};
   const archives = [
     ...["STAR","GUST","WALL","ACE","BLINK","MECH","PURR","SOCK","MOON","GEAR","RAD","COLA","PRETTY",
-        "SNOW","WICK","HUE","SUN","ROCK","RING","FLIP","JOY","DUB","BELL","WING","HIVE"].map(letters =>
+        "MUCK","MOO","GOLDEN","SNOW","WICK","HUE","SUN","ROCK","RING","FLIP","JOY","DUB","BELL","WING","HIVE"].map(letters =>
       [{letters, row:7,col:7,words:[letters],points:10}]),
     [{letters:"JAZZILY", row:7,col:4, blank:3,words:["JAZZILY"],points:100}],
     [{letters:"EQUINOX", row:7,col:4, words:["EQUINOX"],points:96}],
@@ -209,7 +212,7 @@ async function verifyFinishes(page, browser, achievements, priced) {
     await rm(dir,{recursive:true,force:true});
   }
 }
-for (const [group, achievements, priced] of [["winter and prism finishes",winterAndPrism,winterAndPrismOffers], ["astral, arcade and wildlife challenges",starArcadeWild,[]], ["Fallout finishes",fallout,[]], ["word challenges",themed,[]], ["original finishes",original,tiles]]) {
+for (const [group, achievements, priced] of [["winter and prism finishes",winterAndPrism,winterAndPrismOffers], ["astral, arcade and wildlife challenges",starArcadeWild,[]], ["Muck finishes",["muck","danismilk","goldchest"],[]], ["Fallout finishes",fallout,[]], ["word challenges",themed,[]], ["original finishes",original,tiles]]) {
   test("shop credits legacy moves and equips " + group + " on letters, blanks and drafts", async ({page, browser}) => {
     await verifyFinishes(page, browser, achievements, priced);
   });

@@ -105,6 +105,14 @@ pub fn catalog() -> &'static [Item] {
             "Epic",
             &["COLA", "CAP", "FIZZ"],
         ),
+        Item::word_set("muck", "Muck Island", "Epic", &["MUCK", "PINE", "ISLAND"]),
+        Item::word_set(
+            "danismilk",
+            "Dani’s Milk",
+            "Rare",
+            &["MOO", "MILKY", "DAIRY"],
+        ),
+        Item::word_set("goldchest", "Muck Gold Chest", "Legendary", &["GOLDEN"]),
         Item::tile("peppermint", "Peppermint Twist", 20, false).rarity("Rare"),
         Item::word_set(
             "snowglass",
@@ -846,7 +854,7 @@ mod tests {
             .iter()
             .filter_map(|item| Some((item, item.word_unlock?)))
             .collect();
-        assert_eq!(themes.len(), 25);
+        assert_eq!(themes.len(), 28);
         for (item, words) in themes {
             let rule = Item::word_rule(words);
             for &word in words {
@@ -1095,7 +1103,7 @@ mod tests {
                 .iter()
                 .filter(|item| item.rarity.is_some())
                 .count(),
-            42
+            45
         );
     }
 
@@ -1116,7 +1124,7 @@ mod tests {
             serde_json::json!({"tile":"cherry","rack":"walnut","uniform_board":true});
         let previous_balance = 600 - 21 - 80 - 65 - 50 - 95;
         let mut migrated: Wallet = serde_json::from_value(saved).unwrap();
-        assert_eq!(catalog().len(), 54);
+        assert_eq!(catalog().len(), 57);
         for retired in [
             "maple", "walnut", "rosewood", "midnight", "torii", "reactor",
         ] {
