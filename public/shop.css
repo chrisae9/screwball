@@ -55,7 +55,11 @@
 .mini-board .is-last:not([data-tile-style="classic"])::before { content: ""; position: absolute; bottom: 0; left: 23%; right: 23%; height: 2px; background: currentColor; }
 .mini-board .is-draft { outline: 1px dashed currentColor; outline-offset: -4px; }
 .mini-board .is-draft[data-tile-style="classic"] { background: #c0dafa; color: #19304b; }
-.mini-board .is-blank { text-decoration: underline dotted; }
+.mini-board .is-blank {
+  text-decoration: underline;
+  -webkit-text-decoration-style: dotted;
+  text-decoration-style: dotted;
+}
 @media (max-width: 719px) {
   .shop-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
   .shop-card { padding: .6rem; --sample-side: clamp(1.15rem,6.1vw,1.9rem); --sample-font: clamp(.77rem,3.8vw,1.1rem); }

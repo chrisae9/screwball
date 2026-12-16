@@ -865,7 +865,9 @@ section.card + section.card {
 .cell .tile-face.pending .tile-letter { font-weight: 700; }
 .cell .tile-face.pending.tile-blank .tile-letter {
   color: var(--draft-ink);
-  text-decoration: underline dotted;
+  text-decoration: underline;
+  -webkit-text-decoration-style: dotted;
+  text-decoration-style: dotted;
   text-underline-offset: .08em;
 }
 

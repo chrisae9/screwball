@@ -81,7 +81,9 @@ body.game-page { overflow-y: auto; }
 .game-page .cell.tile:not([data-tile-style="classic"]) .tile-blank .tile-letter,
 .game-page .cell.tile.tile-blank:not([data-tile-style="classic"]) .tile-letter {
   color: inherit;
-  text-decoration: underline dotted;
+  text-decoration: underline;
+  -webkit-text-decoration-style: dotted;
+  text-decoration-style: dotted;
 }
 .game-page .cell.tile.pending-cell:not([data-tile-style="classic"]) .tile-face {
   background: var(--cosmetic-tile-face, var(--draft-tile));
@@ -95,7 +97,11 @@ body.game-page { overflow-y: auto; }
 }
 .game-page .cell.board-drop-ghost::before,
 .game-page .cell.board-drop-ghost::after { color: var(--cosmetic-tile-ink, var(--tile-ink)); }
-.game-page .cell.board-drop-ghost[data-drop-blank="true"]::before { text-decoration: underline dotted; }
+.game-page .cell.board-drop-ghost[data-drop-blank="true"]::before {
+  text-decoration: underline;
+  -webkit-text-decoration-style: dotted;
+  text-decoration-style: dotted;
+}
 .game-page .rack-tile-ghost:not([data-tile-style="classic"]) {
   background: var(--cosmetic-tile-face, var(--tile));
   color: var(--cosmetic-tile-ink, var(--tile-ink));
