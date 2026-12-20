@@ -68,7 +68,7 @@ async function playableDeal(page, other, recipientId) {
 }
 
 async function finish(page, other, url) {
-  for (const player of [page,other,page,other,page,other]) {
+  for (const player of [page, other, page, other]) {
     // eslint-disable-next-line no-await-in-loop
     const result = await player.request.post(url + "/move", {data:{kind:"pass"}});
     expect(result.ok()).toBe(true);

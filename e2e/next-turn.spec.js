@@ -55,8 +55,10 @@ for (const status of ["waiting", "finished"]) {
       await expect(home).toBeVisible({timeout:10000});
       target = await privateGame(host, request, guest.id);
     } else {
-      // Model the same player taking their other turn on a second device.
-      await pass(host, other);
+      // Exchange on the second device so the guest's next pass won't finish the game.
+      const {your_rack: [tile]} = await (await host.get(other + "/state")).json();
+      const exchange = {kind: "exchange", tiles: [tile.is_blank ? "?" : tile.letter]};
+      expect((await host.post(other + "/move", {data: exchange})).status()).toBe(200);
       await expect(home).toBeVisible({timeout:10000});
       await pass(request, other);
     }
