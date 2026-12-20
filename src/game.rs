@@ -145,6 +145,7 @@ pub fn new_game(seats: Vec<SeatSpec>, options: GameOptions, rng: &mut impl Rng) 
         turn: 0,
         moves: Vec::new(),
         consecutive_scoreless: 0,
+        consecutive_passes: 0,
         created_at: Utc::now(),
         updated_at: Utc::now(),
         john_mode: options.john_mode,
@@ -546,6 +547,11 @@ pub fn apply_move(
         MoveKind::EndAdjustment { .. } => unreachable!("end adjustments are engine-internal"),
     };
 
+    game.consecutive_passes = if matches!(recorded.kind, MoveKind::Pass) {
+        game.consecutive_passes.saturating_add(1)
+    } else {
+        0
+    };
     if recorded.points == 0 {
         game.consecutive_scoreless = game.consecutive_scoreless.saturating_add(1);
     } else {
@@ -554,7 +560,7 @@ pub fn apply_move(
     game.moves.push(recorded.clone());
 
     let went_out = game.seats[seat_index].rack.is_empty() && game.bag.is_empty();
-    if went_out || game.consecutive_scoreless >= SCORELESS_LIMIT {
+    if went_out || game.everyone_passed_twice() || game.consecutive_scoreless >= SCORELESS_LIMIT {
         finish_game(game, if went_out { Some(seat_index) } else { None });
     } else {
         game.turn = (game.turn + 1) % game.seats.len();

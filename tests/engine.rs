@@ -440,7 +440,129 @@ fn pass_increments_scoreless_counter() {
     let mut rng = StdRng::seed_from_u64(1);
     apply_move(&mut game, &dict(), 0, MoveKind::Pass, &mut rng).unwrap();
     assert_eq!(game.consecutive_scoreless, 1);
+    assert_eq!(game.consecutive_passes, 1);
     assert_eq!(game.turn, 1);
+}
+
+fn pass_turns(game: &mut Game, count: usize) {
+    let mut rng = StdRng::seed_from_u64(1);
+    for _ in 0..count {
+        apply_move(game, &dict(), game.turn, MoveKind::Pass, &mut rng).unwrap();
+    }
+}
+
+#[test]
+fn two_players_must_pass_twice_each_and_only_lose_their_own_rack_value() {
+    let mut game = game_with(vec![
+        (vec![letter('A'), letter('T')], 20),
+        (vec![letter('Z'), Tile::Blank], 30),
+    ]);
+    pass_turns(&mut game, 2);
+    assert_eq!(game.status, GameStatus::Active);
+    assert_eq!(game.consecutive_passes, 2);
+    pass_turns(&mut game, 1);
+    assert_eq!(game.status, GameStatus::Active);
+    pass_turns(&mut game, 1);
+    assert_eq!(game.status, GameStatus::Finished);
+    assert_eq!(game.consecutive_passes, 4);
+    assert_eq!(game.consecutive_scoreless, 4);
+    assert_eq!(game.seats[0].score, 18);
+    assert_eq!(game.seats[1].score, 20);
+    assert_eq!(game.moves.len(), 6);
+    for (seat, delta) in [(0, -2), (1, -10)] {
+        let adjustment = &game.moves[4 + seat];
+        assert_eq!(adjustment.seat, seat);
+        assert_eq!(
+            adjustment.kind,
+            MoveKind::EndAdjustment {
+                delta,
+                tiles: game.seats[seat].rack.clone(),
+            }
+        );
+    }
+}
+
+#[test]
+fn scoring_play_resets_both_streaks() {
+    let mut game = game_with(vec![
+        (vec![letter('C'), letter('A'), letter('T'), letter('S')], 0),
+        (vec![letter('O')], 0),
+    ]);
+    pass_turns(&mut game, 2);
+    play_first_cat(&mut game);
+    assert_eq!(game.consecutive_passes, 0);
+    assert_eq!(game.consecutive_scoreless, 0);
+    assert_eq!(game.status, GameStatus::Active);
+}
+
+#[test]
+fn zero_point_play_breaks_only_the_pass_streak() {
+    let mut game = game_with(vec![
+        (vec![Tile::Blank, Tile::Blank, letter('S')], 0),
+        (vec![letter('O')], 0),
+    ]);
+    pass_turns(&mut game, 2);
+    let mut placements = vec![place(7, 7, 'A'), place(7, 8, 'T')];
+    for tile in &mut placements {
+        tile.is_blank = true;
+    }
+    let mut rng = StdRng::seed_from_u64(1);
+    apply_move(
+        &mut game,
+        &dict(),
+        0,
+        MoveKind::Play { placements },
+        &mut rng,
+    )
+    .unwrap();
+    assert_eq!(game.consecutive_passes, 0);
+    assert_eq!(game.consecutive_scoreless, 3);
+}
+
+#[test]
+fn exchange_breaks_pass_streak_but_six_scoreless_turns_still_end_the_game() {
+    let mut game = game_with(vec![(vec![letter('A')], 0), (vec![letter('T')], 0)]);
+    game.bag = vec![letter('E'); 7];
+    pass_turns(&mut game, 3);
+    let mut rng = StdRng::seed_from_u64(1);
+    let exchange = MoveKind::Exchange {
+        tiles: vec![letter('T')],
+    };
+    apply_move(&mut game, &dict(), 1, exchange, &mut rng).unwrap();
+    assert_eq!(game.consecutive_passes, 0);
+    assert_eq!(game.consecutive_scoreless, 4);
+    pass_turns(&mut game, 1);
+    assert_eq!(game.status, GameStatus::Active);
+    pass_turns(&mut game, 1);
+    assert_eq!(game.status, GameStatus::Finished);
+    assert_eq!(game.consecutive_passes, 2);
+    assert_eq!(game.consecutive_scoreless, 6);
+}
+
+#[test]
+fn three_players_finish_after_six_passes() {
+    let mut game = game_with(vec![(vec![letter('A')], 10); 3]);
+    pass_turns(&mut game, 5);
+    assert_eq!(game.status, GameStatus::Active);
+    pass_turns(&mut game, 1);
+    assert_eq!(game.status, GameStatus::Finished);
+    assert_eq!(game.consecutive_passes, 6);
+    assert!(game.seats.iter().all(|seat| seat.score == 9));
+}
+
+#[test]
+fn pass_streak_survives_reload_and_defaults_to_zero_in_older_saves() {
+    let mut game = game_with(vec![(vec![letter('A')], 0); 2]);
+    pass_turns(&mut game, 3);
+    let mut saved = serde_json::to_value(&game).unwrap();
+    let mut restored: Game = serde_json::from_value(saved.clone()).unwrap();
+    pass_turns(&mut restored, 1);
+    assert_eq!(restored.status, GameStatus::Finished);
+
+    saved.as_object_mut().unwrap().remove("consecutive_passes");
+    let legacy: Game = serde_json::from_value(saved).unwrap();
+    assert_eq!(legacy.consecutive_passes, 0);
+    assert_eq!(legacy.consecutive_scoreless, 3);
 }
 
 #[test]
@@ -559,6 +681,7 @@ fn game_with(seats: Vec<(Vec<Tile>, i32)>) -> Game {
         turn: 0,
         moves: Vec::new(),
         consecutive_scoreless: 0,
+        consecutive_passes: 0,
         created_at: Utc::now(),
         updated_at: Utc::now(),
         john_mode: false,

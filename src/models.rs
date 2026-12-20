@@ -224,6 +224,8 @@ pub struct Game {
     pub turn: usize,
     pub moves: Vec<Move>,
     pub consecutive_scoreless: u8,
+    #[serde(default)]
+    pub consecutive_passes: u8,
     pub created_at: DateTime<Utc>,
     #[serde(default)]
     pub updated_at: DateTime<Utc>,
@@ -311,6 +313,10 @@ impl WordRule {
 }
 
 impl Game {
+    pub(crate) fn everyone_passed_twice(&self) -> bool {
+        usize::from(self.consecutive_passes) >= 2 * self.seats.len()
+    }
+
     /// The word rule that applies to a given actor. Shelli Mode holds bots to
     /// the Grandpa allowlist while humans keep the full dictionary.
     pub fn word_rule_for(&self, is_bot: bool) -> WordRule {

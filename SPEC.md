@@ -70,9 +70,16 @@ library). Passkey ceremonies use the browser's native WebAuthn API directly
   tiles). Every main + cross word formed must be in the dictionary.
 - Scoring: letter/word multipliers (premiums only score the turn they're
   covered), +50 bingo bonus for using all 7 tiles.
-- Game ends when the bag is empty and a player empties their rack, or after
-  6 consecutive scoreless turns. End-game subtracts each player's remaining
-  rack value; a player who went out gains the sum of others' remaining tiles.
+- The game ends as soon as any of these conditions is met.
+  - A player empties their rack with the bag empty (goes out).
+  - Every player passes twice in turn (two full rounds of consecutive passes).
+    This takes 4 passes with 2 players or 6 with 3. Any play or exchange
+    breaks the pass streak.
+  - Six consecutive turns score zero, including passes, exchanges and
+    zero-point plays. A scoring play resets this count. With 4 players
+    this limit ends the game before a second full round of passes.
+- Each player loses the value of their remaining tiles. Only a player who
+  goes out gains the sum of the other players' remaining tile values.
 
 ## 5. Dictionary & move generation
 
@@ -113,7 +120,7 @@ library). Passkey ceremonies use the browser's native WebAuthn API directly
 User { id, display_name, credentials: Vec<Passkey>, created_at }
 Game { id, status: Lobby|Active|Finished, board: [Square; 225],
        bag: Vec<Tile>, seats: Vec<Seat> (2..=4), turn: usize,
-       moves: Vec<Move>, consecutive_scoreless: u8, created_at }
+       moves: Vec<Move>, consecutive_scoreless: u8, consecutive_passes: u8, created_at }
 Seat { id, kind: Human{ user_id } | Bot{ difficulty },
        name, rack: Vec<Tile>, score }
 Square { premium: None|DL|TL|DW|TW, tile: Option<PlacedTile> }

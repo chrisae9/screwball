@@ -42,6 +42,7 @@ fn bot_game(racks: &[&str], difficulty: Difficulty) -> Game {
         turn: 0,
         moves: Vec::new(),
         consecutive_scoreless: 0,
+        consecutive_passes: 0,
         created_at: Utc::now(),
         updated_at: Utc::now(),
         john_mode: false,

@@ -28,7 +28,8 @@ impl Standing {
 pub(crate) fn has_final_scores(game: &Game) -> bool {
     // Abandonment also sets Finished, but never settles scores. In games where
     // every adjustment was zero, the engine does not add settlement moves.
-    game.consecutive_scoreless >= SCORELESS_LIMIT
+    game.everyone_passed_twice()
+        || game.consecutive_scoreless >= SCORELESS_LIMIT
         || (game.bag.is_empty() && game.seats.iter().any(|seat| seat.rack.is_empty()))
         || game
             .moves
@@ -184,6 +185,18 @@ mod tests {
         let mut no_words = finished;
         no_words.moves[0].kind = MoveKind::Pass;
         assert!(!ranked_game(&no_words));
+    }
+
+    #[test]
+    fn passing_twice_with_only_blanks_left_counts() {
+        let mut game = match_with(&[19, 17]);
+        game.bag.clear();
+        for seat in &mut game.seats {
+            seat.rack = vec![Tile::Blank];
+        }
+        game.consecutive_scoreless = 4;
+        game.consecutive_passes = 4;
+        assert!(ranked_game(&game));
     }
 
     #[test]
