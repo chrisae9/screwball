@@ -295,6 +295,7 @@ fn state_cookie<T: Serialize>(
     Ok(Cookie::build((name, encoded))
         .path("/")
         .http_only(true)
+        .secure(true)
         .same_site(SameSite::Lax)
         .build())
 }

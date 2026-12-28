@@ -19,6 +19,7 @@ pub fn session_cookie(user: Uuid) -> Cookie<'static> {
     Cookie::build((SESSION_COOKIE, user.to_string()))
         .path("/")
         .http_only(true)
+        .secure(true)
         .same_site(SameSite::Lax)
         .permanent()
         .build()

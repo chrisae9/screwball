@@ -121,7 +121,8 @@ async function verifyFinishes(page, browser, achievements, priced) {
     let base;
     for await (const line of createInterface({input:server.stdout})) {
       const port = line.match(/^listening on port (\d+)$/);
-      if (port) { base = "http://127.0.0.1:" + port[1]; break; }
+      // Chromium does not send Secure cookies over http://127.0.0.1; localhost works.
+      if (port) { base = "http://localhost:" + port[1]; break; }
     }
     expect(base).toBeTruthy();
     expect((await page.request.post(base + "/auth/login/begin",{data:{username:user.username}})).ok()).toBe(true);
