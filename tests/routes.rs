@@ -281,6 +281,72 @@ async fn push_subscription_is_persisted_for_user() {
 }
 
 #[tokio::test]
+async fn push_subscription_rejects_insecure_non_loopback_endpoint() {
+    let push =
+        PushService::from_private_key(TEST_VAPID_PRIVATE_KEY, "mailto:test@example.com").unwrap();
+    let app = test_app_with_push(push).await;
+    let (user, cookie) = app.register("push-insecure-user", "Push Insecure").await;
+
+    for endpoint in [
+        "http://push.example.test/subscription/1",
+        // userinfo must not make a non-loopback host look loopback
+        "http://127.0.0.1:secret@169.254.169.254/latest/meta-data/",
+    ] {
+        let body = json!({
+            "endpoint": endpoint,
+            "keys": {
+                "p256dh": "public-key",
+                "auth": "auth-secret"
+            }
+        })
+        .to_string();
+        let response = app
+            .router()
+            .oneshot(post_json("/api/push/subscribe", Some(&cookie), body))
+            .await
+            .unwrap();
+        assert_eq!(
+            response.status(),
+            StatusCode::BAD_REQUEST,
+            "endpoint: {endpoint}"
+        );
+
+        let user = app.users.get(user).await.unwrap();
+        assert!(user.push_subscriptions.is_empty(), "endpoint: {endpoint}");
+    }
+}
+
+#[tokio::test]
+async fn push_subscription_allows_loopback_http_for_development() {
+    let push =
+        PushService::from_private_key(TEST_VAPID_PRIVATE_KEY, "mailto:test@example.com").unwrap();
+    let app = test_app_with_push(push).await;
+    let (user, cookie) = app.register("push-loopback-user", "Push Loopback").await;
+
+    let body = json!({
+        "endpoint": "http://localhost:8080/subscription/1",
+        "keys": {
+            "p256dh": "public-key",
+            "auth": "auth-secret"
+        }
+    })
+    .to_string();
+    let response = app
+        .router()
+        .oneshot(post_json("/api/push/subscribe", Some(&cookie), body))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let user = app.users.get(user).await.unwrap();
+    assert_eq!(user.push_subscriptions.len(), 1);
+    assert_eq!(
+        user.push_subscriptions[0].endpoint,
+        "http://localhost:8080/subscription/1"
+    );
+}
+
+#[tokio::test]
 async fn public_assets_are_not_immutable_in_debug_builds() {
     let app = test_app().await;
     let response = app

@@ -586,11 +586,22 @@ pub async fn push_subscribe(
             "web push is not configured",
         );
     }
-    if subscription.endpoint.trim().is_empty()
+    // Normalize once so validation, dedupe and storage all see the same value.
+    let subscription = PushSubscriptionRequest {
+        endpoint: subscription.endpoint.trim().to_string(),
+        keys: subscription.keys,
+    };
+    if subscription.endpoint.is_empty()
         || subscription.keys.p256dh.trim().is_empty()
         || subscription.keys.auth.trim().is_empty()
     {
         return api_error(StatusCode::BAD_REQUEST, "invalid push subscription");
+    }
+    if !crate::push::endpoint_allowed(&subscription.endpoint) {
+        return api_error(
+            StatusCode::BAD_REQUEST,
+            "push endpoint must use https (http is allowed on localhost for development)",
+        );
     }
 
     let result = state

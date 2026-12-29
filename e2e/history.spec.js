@@ -34,7 +34,8 @@ test("history filters real results, searches earlier words and sorts scores with
     let baseURL;
     for await (const line of createInterface({input:server.stdout})) {
       const port = line.match(/^listening on port (\d+)$/);
-      if (port) {baseURL = "http://127.0.0.1:"+port[1]; break;}
+      // Chromium does not send Secure cookies over http://127.0.0.1; localhost works.
+      if (port) {baseURL = "http://localhost:"+port[1]; break; }
     }
     expect(baseURL).toBeTruthy();
     context = await browser.newContext({baseURL});
