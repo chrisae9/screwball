@@ -283,12 +283,25 @@ pub(crate) fn endpoint_allowed(endpoint: &str) -> bool {
     }
     // The host follows the last '@'; anything before it is userinfo.
     let authority = authority.rsplit('@').next().unwrap_or_default();
-    let host = if let Some(bracketed) = authority.strip_prefix('[') {
-        bracketed.split(']').next().unwrap_or_default()
+    // Split host and port so malformed ports (non-numeric, empty, out of
+    // range) are rejected here instead of failing later as Unspecified.
+    let (host, port) = if let Some(bracketed) = authority.strip_prefix('[') {
+        let Some(end) = bracketed.find(']') else {
+            return false;
+        };
+        let rest = &bracketed[end + 1..];
+        let port = rest.strip_prefix(':');
+        if !rest.is_empty() && port.is_none() {
+            return false;
+        }
+        (&bracketed[..end], port)
     } else {
-        authority.split(':').next().unwrap_or_default()
+        match authority.split_once(':') {
+            Some((host, port)) => (host, Some(port)),
+            None => (authority, None),
+        }
     };
-    if host.is_empty() {
+    if host.is_empty() || port.is_some_and(|port| port.parse::<u16>().is_err()) {
         return false;
     }
     if scheme.eq_ignore_ascii_case("https") {
@@ -353,6 +366,7 @@ mod tests {
             "http://localhost:8080/sub?x=1",
             "http://127.0.0.1:3000/sub",
             "http://[::1]:8080/sub",
+            "https://push.example.com:8443/sub",
             "http://user@localhost/sub",
         ] {
             assert!(endpoint_allowed(endpoint), "should allow {endpoint}");
@@ -369,6 +383,13 @@ mod tests {
             "http://***@127.0.0.1.nip.io/x",
             "http://localhost.evil.com/x",
             "http://127.0.0.1.evil.com/x",
+            // malformed ports must be rejected here, not fail later as Unspecified
+            "http://localhost:bad/sub",
+            "http://localhost:/sub",
+            "http://localhost:99999/sub",
+            "http://localhost:8080:90/sub",
+            "http://[::1]:bad/sub",
+            "http://[::1/sub",
             "https://",
             "https:///path",
             "https://?x",
