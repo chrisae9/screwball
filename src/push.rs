@@ -182,7 +182,8 @@ impl PushService {
                 }
                 Err(
                     web_push::WebPushError::EndpointNotFound(_)
-                    | web_push::WebPushError::EndpointNotValid(_),
+                    | web_push::WebPushError::EndpointNotValid(_)
+                    | web_push::WebPushError::InvalidUri,
                 ) => {
                     if let Err(err) = users
                         .update(user_id, |user| {
@@ -190,9 +191,9 @@ impl PushService {
                         })
                         .await
                     {
-                        tracing::warn!(%err, %user_id, "could not remove expired push subscription");
+                        tracing::warn!(%err, %user_id, "could not remove push subscription");
                     }
-                    tracing::info!(%game_id, %user_id, "push subscription expired");
+                    tracing::info!(%game_id, %user_id, "push subscription removed");
                 }
                 Err(err) => {
                     tracing::warn!(error = %err, %game_id, %user_id, "web push send failed")
@@ -264,12 +265,50 @@ impl PushService {
     }
 }
 
+/// Push notification endpoints must use HTTPS. Plain HTTP is accepted only for
+/// loopback hosts so local development keeps working. The authority is parsed
+/// carefully: userinfo (`user:pass@host`) is stripped before the host is
+/// compared, otherwise `http://127.0.0.1:***@169.254.169.254/` would look
+/// loopback while curl actually connects to 169.254.169.254 (SSRF bypass).
+/// Validation runs at subscribe time and again at send time so legacy stored
+/// subscriptions are never POSTed blindly.
+pub(crate) fn endpoint_allowed(endpoint: &str) -> bool {
+    let endpoint = endpoint.trim();
+    let Some((scheme, rest)) = endpoint.split_once("://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '\\']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains(['?', '#']) {
+        return false;
+    }
+    // The host follows the last '@'; anything before it is userinfo.
+    let authority = authority.rsplit('@').next().unwrap_or_default();
+    let host = if let Some(bracketed) = authority.strip_prefix('[') {
+        bracketed.split(']').next().unwrap_or_default()
+    } else {
+        authority.split(':').next().unwrap_or_default()
+    };
+    if host.is_empty() {
+        return false;
+    }
+    if scheme.eq_ignore_ascii_case("https") {
+        return true;
+    }
+    scheme.eq_ignore_ascii_case("http")
+        && (host.eq_ignore_ascii_case("localhost") || host == "127.0.0.1" || host == "::1")
+}
+
 async fn send_one(
     inner: &PushServiceInner,
     subscription: &PushSubscription,
     topic: &str,
     payload: &[u8],
 ) -> Result<(), web_push::WebPushError> {
+    if !endpoint_allowed(&subscription.endpoint) {
+        // Legacy rows can predate subscribe-time validation; refuse to POST
+        // to them instead of sending to a blindly-chosen host.
+        return Err(web_push::WebPushError::InvalidUri);
+    }
     let subscription_info = SubscriptionInfo::new(
         subscription.endpoint.clone(),
         subscription.keys.p256dh.clone(),
@@ -297,5 +336,48 @@ fn current_human_turn(game: &Game) -> Option<Uuid> {
             user_id: Some(user),
         } => Some(user),
         SeatKind::Human { user_id: None } | SeatKind::Bot { .. } => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::endpoint_allowed;
+
+    #[test]
+    fn endpoint_allowed_accepts_https_and_loopback_http() {
+        for endpoint in [
+            "https://push.example.com/sub/1",
+            "HTTPS://PUSH.EXAMPLE.COM/sub/1",
+            "https://localhost:8443/sub",
+            "http://localhost/sub",
+            "http://localhost:8080/sub?x=1",
+            "http://127.0.0.1:3000/sub",
+            "http://[::1]:8080/sub",
+            "http://user@localhost/sub",
+        ] {
+            assert!(endpoint_allowed(endpoint), "should allow {endpoint}");
+        }
+    }
+
+    #[test]
+    fn endpoint_allowed_rejects_non_loopback_http_and_malformed_urls() {
+        for endpoint in [
+            "http://push.example.com/sub/1",
+            // userinfo must not make a non-loopback host look loopback
+            "http://127.0.0.1:secret@169.254.169.254/latest/meta-data/",
+            "http://localhost:secret@evil.example/x",
+            "http://***@127.0.0.1.nip.io/x",
+            "http://localhost.evil.com/x",
+            "http://127.0.0.1.evil.com/x",
+            "https://",
+            "https:///path",
+            "https://?x",
+            "http://",
+            "ftp://localhost/x",
+            "localhost",
+            "",
+        ] {
+            assert!(!endpoint_allowed(endpoint), "should reject {endpoint}");
+        }
     }
 }

@@ -35,6 +35,11 @@ cargo run            # serves on http://localhost:8080
 PORT=3000 cargo run  # change the port
 ```
 
+Session and WebAuthn state cookies are set with the `Secure` flag: production
+is HTTPS, and Chrome/Firefox also accept them on `http://localhost`. Safari
+does not send `Secure` cookies over `http://localhost`, so use Chrome or
+Firefox for local development (or terminate TLS locally).
+
 The dictionary defaults to the bundled NWL2023 word list, whose entries also
 supply the word definitions shown in the move log. Override it with a path to a
 newline-separated word list (definitions are optional, in the same NWL2023

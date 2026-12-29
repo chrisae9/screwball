@@ -267,7 +267,12 @@ pub async fn logout(jar: SignedCookieJar) -> (SignedCookieJar, Redirect) {
 /// A removal cookie that matches the `path=/` the cookies were created with, so
 /// the browser actually clears them (a mismatched path leaves them in place).
 fn removal_cookie(name: &'static str) -> Cookie<'static> {
-    Cookie::build((name, "")).path("/").build()
+    Cookie::build((name, ""))
+        .path("/")
+        .http_only(true)
+        .secure(true)
+        .same_site(SameSite::Lax)
+        .build()
 }
 
 /// Trim and length-bound a free-text field, returning `None` when empty.
@@ -303,4 +308,29 @@ fn state_cookie<T: Serialize>(
 fn take_state<T: DeserializeOwned>(jar: &SignedCookieJar, name: &str) -> Option<T> {
     let cookie = jar.get(name)?;
     serde_json::from_str(cookie.value()).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn state_cookie_is_secure_http_only_samesite_lax() {
+        let cookie = state_cookie("webauthn_state", &serde_json::json!({"challenge": "abc"}))
+            .ok()
+            .expect("state cookie serializes");
+        assert_eq!(cookie.secure(), Some(true));
+        assert_eq!(cookie.http_only(), Some(true));
+        assert_eq!(cookie.same_site(), Some(SameSite::Lax));
+        assert_eq!(cookie.path(), Some("/"));
+    }
+
+    #[test]
+    fn removal_cookie_carries_matching_security_attributes() {
+        let cookie = removal_cookie(SESSION_COOKIE);
+        assert_eq!(cookie.secure(), Some(true));
+        assert_eq!(cookie.http_only(), Some(true));
+        assert_eq!(cookie.same_site(), Some(SameSite::Lax));
+        assert_eq!(cookie.path(), Some("/"));
+    }
 }

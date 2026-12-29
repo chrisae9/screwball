@@ -287,23 +287,33 @@ async fn push_subscription_rejects_insecure_non_loopback_endpoint() {
     let app = test_app_with_push(push).await;
     let (user, cookie) = app.register("push-insecure-user", "Push Insecure").await;
 
-    let body = json!({
-        "endpoint": "http://push.example.test/subscription/1",
-        "keys": {
-            "p256dh": "public-key",
-            "auth": "auth-secret"
-        }
-    })
-    .to_string();
-    let response = app
-        .router()
-        .oneshot(post_json("/api/push/subscribe", Some(&cookie), body))
-        .await
-        .unwrap();
-    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    for endpoint in [
+        "http://push.example.test/subscription/1",
+        // userinfo must not make a non-loopback host look loopback
+        "http://127.0.0.1:secret@169.254.169.254/latest/meta-data/",
+    ] {
+        let body = json!({
+            "endpoint": endpoint,
+            "keys": {
+                "p256dh": "public-key",
+                "auth": "auth-secret"
+            }
+        })
+        .to_string();
+        let response = app
+            .router()
+            .oneshot(post_json("/api/push/subscribe", Some(&cookie), body))
+            .await
+            .unwrap();
+        assert_eq!(
+            response.status(),
+            StatusCode::BAD_REQUEST,
+            "endpoint: {endpoint}"
+        );
 
-    let user = app.users.get(user).await.unwrap();
-    assert!(user.push_subscriptions.is_empty());
+        let user = app.users.get(user).await.unwrap();
+        assert!(user.push_subscriptions.is_empty(), "endpoint: {endpoint}");
+    }
 }
 
 #[tokio::test]

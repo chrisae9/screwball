@@ -569,26 +569,6 @@ pub async fn push_test(State(state): State<AppState>, ApiAuthUser(user): ApiAuth
     (StatusCode::OK, Json(report)).into_response()
 }
 
-/// Push notification endpoints must use HTTPS. Plain HTTP is accepted only for
-/// loopback hosts so local development keeps working; anything else is rejected
-/// at subscribe time instead of being POSTed to blindly later (SSRF).
-fn push_endpoint_allowed(endpoint: &str) -> bool {
-    let endpoint = endpoint.trim();
-    if let Some(rest) = endpoint.strip_prefix("https://") {
-        return !rest.is_empty() && !rest.starts_with('/');
-    }
-    let Some(rest) = endpoint.strip_prefix("http://") else {
-        return false;
-    };
-    let authority = rest.split('/').next().unwrap_or_default();
-    let host = if let Some(bracketed) = authority.strip_prefix('[') {
-        bracketed.split(']').next().unwrap_or_default()
-    } else {
-        authority.split(':').next().unwrap_or_default()
-    };
-    matches!(host, "localhost" | "127.0.0.1" | "::1")
-}
-
 #[derive(Deserialize)]
 pub struct PushSubscriptionRequest {
     endpoint: String,
@@ -606,13 +586,18 @@ pub async fn push_subscribe(
             "web push is not configured",
         );
     }
-    if subscription.endpoint.trim().is_empty()
+    // Normalize once so validation, dedupe and storage all see the same value.
+    let subscription = PushSubscriptionRequest {
+        endpoint: subscription.endpoint.trim().to_string(),
+        keys: subscription.keys,
+    };
+    if subscription.endpoint.is_empty()
         || subscription.keys.p256dh.trim().is_empty()
         || subscription.keys.auth.trim().is_empty()
     {
         return api_error(StatusCode::BAD_REQUEST, "invalid push subscription");
     }
-    if !push_endpoint_allowed(&subscription.endpoint) {
+    if !crate::push::endpoint_allowed(&subscription.endpoint) {
         return api_error(
             StatusCode::BAD_REQUEST,
             "push endpoint must use https (http is allowed on localhost for development)",
